@@ -1,6 +1,6 @@
 // Package webkit ships the shared web chrome — palette, header, and the
 // font/fixation/size/reload/theme controls — used by the mad01 local web tools
-// (present, csl, deps, events, moondb, speak, status). The CSS/JS are
+// (present, csl, deps, events, flows, moondb, speak, status). The CSS/JS are
 // authored in TypeScript under src/ and compiled to dist/ (committed), which
 // is embedded here so consumers need no node toolchain. Mount Handler() at
 // "GET /webkit/" to serve them. The palette is a collection of theme families
@@ -23,7 +23,7 @@ import (
 var distFS embed.FS
 
 // modulePath is the package import path, reported by GET /webkit/version.
-const modulePath = "github.com/mad01/thismoon/webkit"
+const modulePath = "github.com/mad01/moon-webkit"
 
 // assetHash is a short hex digest of the embedded dist bytes, computed once at
 // package init. It changes whenever the compiled assets change — so it works as

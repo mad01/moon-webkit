@@ -1,0 +1,20 @@
+# moon-webkit
+
+> moon-webkit is a shared web UI kit for small Go web tools: a Go package that embeds a palette, a header and a library of `wk-` web components, and serves them under `/webkit/`.
+
+moon-webkit is one Go module, `github.com/mad01/moon-webkit`, under the MIT license. The package name is `webkit`. It is a library with no binary. The sources are TypeScript and CSS, and the built `dist/` is committed, so a consumer needs no node toolchain.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/mad01/moon-webkit/main/README.md): what the kit ships, how to import and mount it, the head snippet and the markup
+- [Component reference](https://raw.githubusercontent.com/mad01/moon-webkit/main/docs/components.md): every `wk-` element with its props, variants, events and examples, plus tokens, helpers and theming
+- [Component design spec](https://raw.githubusercontent.com/mad01/moon-webkit/main/COMPONENTS.md): the principles and the reasons behind each component
+- [Why](https://raw.githubusercontent.com/mad01/moon-webkit/main/why.md): the problem the kit solves and what it leaves out
+- [Security](https://raw.githubusercontent.com/mad01/moon-webkit/main/SECURITY.md): what counts as a security issue and how to report one
+
+## Working on moon-webkit
+
+- [Architecture](https://raw.githubusercontent.com/mad01/moon-webkit/main/architecture.md): the build, the data flow and the interfaces consumers rely on
+- [Working on it](https://raw.githubusercontent.com/mad01/moon-webkit/main/docs/working-on-it.md): the dev loop, the tests and the steps for a new component
+- [Releasing](https://raw.githubusercontent.com/mad01/moon-webkit/main/docs/releasing.md): how a version is cut and how to check one
+- [Agent instructions](https://raw.githubusercontent.com/mad01/moon-webkit/main/CLAUDE.md): the rules and gotchas for a coding agent that changes this repo

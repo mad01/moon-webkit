@@ -1,8 +1,8 @@
 {
   "name": "default",
   "label": "Default",
-  "source": "https://github.com/mad01/thismoon/tree/main/webkit/src/themes",
-  "license": "BSD-3-Clause",
+  "source": "https://github.com/mad01/moon-webkit/tree/main/src/themes",
+  "license": "MIT",
   "light": {
     "variant": "Cream",
     "notes": "webkit's original warm-gray palette. Every override pins a role to the literal the hand-written stylesheet and present's graph and chart code carried before themes existed. The default therefore renders byte for byte as it did, apart from the ink rule changes. Red is darkened two points of lightness and purple one, so white ink reads 4.5 on the danger button and the toasts where it read 4.25 and 4.35. The roles derived from both keep the old literals. The ink rule takes text-1 on green, amber, yellow, and blue, where white read between 2.7 and 3.4.",

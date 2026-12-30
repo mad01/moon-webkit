@@ -1,4 +1,4 @@
-.PHONY: build build-local check test test-local lint fmt
+.PHONY: build build-local install check test test-local lint fmt
 
 # Apple container's local exporter writes to <dest>/<platform>/ (e.g.
 # linux_arm64) — export to a staging dir, then copy only the build artifacts
@@ -14,10 +14,13 @@ build: ## sandboxed build: npm ci + npm run build in a throwaway Apple-container
 	cp .build-out/*/themes.html dist/themes.html
 	cp .build-out/*/themes.js   dist/themes.js
 	rm -rf .build-out
-	@echo "webkit: dist/ rebuilt in container — review 'git diff dist/' before commit"
+	@echo "webkit: dist/ rebuilt in container; review 'git diff dist/' before commit"
 
 build-local: ## fallback: build on host (only if the container runtime is unavailable)
 	npm run build
+
+install: ## nothing to install: consumers import the Go package
+	@echo "moon-webkit is a library, nothing to install: go get github.com/mad01/moon-webkit"
 
 check: ## typecheck only (host)
 	npm run check

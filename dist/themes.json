@@ -25,8 +25,8 @@
   {
    "name": "default",
    "label": "Default",
-   "source": "https://github.com/mad01/thismoon/tree/main/webkit/src/themes",
-   "license": "BSD-3-Clause",
+   "source": "https://github.com/mad01/moon-webkit/tree/main/src/themes",
+   "license": "MIT",
    "light": {
     "variant": "Cream",
     "roles": {

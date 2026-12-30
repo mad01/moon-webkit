@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/webkit"
+	"github.com/mad01/moon-webkit"
 )
 
 // textRoles are the semantic colours consumers set as text: csl paints its

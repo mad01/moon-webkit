@@ -550,7 +550,7 @@ string is available at runtime as `Webkit.bootSnippet` and in Go as
 paste the IIFE inline (the gallery's hand-pasted copy drifted once).
 
 ## Version check + cache busting
-`GET /webkit/version` → JSON `{"module":"github.com/mad01/thismoon/webkit","version":"<hash>"}`,
+`GET /webkit/version` → JSON `{"module":"github.com/mad01/moon-webkit","version":"<hash>"}`,
 used to confirm which embedded assets a running tool serves. `<hash>` is a short
 SHA-256 digest over the embedded `dist/` bytes, computed once at package init. It
 changes whenever the compiled assets change. The old pinned pseudo-version
@@ -571,15 +571,10 @@ documents that carry no cache headers, which can race the version-poll
 soft-reload from the back/forward cache. Call it when writing your own HTML so a
 webkit asset bump shows up on the next navigation, not after a force-refresh.
 
-## Build / test (unchanged pipeline)
-- `npm run build` = `tsc --noEmit` + esbuild → `dist/webkit.js` (IIFE global
-  `Webkit`, self-registers the custom elements on load) + copy `dist/webkit.css`.
-- Go: `embed_test.go` still asserts Handler serves css/js. ADD assertions that
-  `webkit.js` contains `wk-header` (customElements.define) and `webkit.css`
-  contains `wk-card`. Keep the `--page-width` assertion.
-- Pure-fn unit tests (node, `npm test` → `node --test`) for `toFixation`/`clampSize`
-  live in `test/`; the logic is imported from pure modules (`src/fixation.ts`,
-  `src/size.ts`) shared with `webkit.ts` — not duplicated.
+## Build and test
+
+See [docs/working-on-it.md](docs/working-on-it.md) for the build, the tests and
+the steps to add a component.
 
 ## Consumer usage (target)
 ```html

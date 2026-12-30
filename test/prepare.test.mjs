@@ -1,6 +1,6 @@
 // Pure-function unit tests for read-aloud's prepared mode. Run via `node --test`.
-// The status shapes mirror services/speak/internal/web/docs.go (DocStatus,
-// SectionStatus, PartCounts).
+// The status shapes mirror services/speak/internal/web/docs.go in
+// github.com/mad01/thismoon (DocStatus, SectionStatus, PartCounts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

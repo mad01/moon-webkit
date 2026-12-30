@@ -503,7 +503,7 @@ setTimeout(() => t.remove(), 2500);
 
 A global overlay built by `webkit.js` with no markup required. Opens when the user presses ⌘K (macOS) or Ctrl+K (other platforms), or when the `<wk-header>` ⌘K button is clicked, or when `wk-cmdk:open` is dispatched on `document`.
 
-The site list comes from d-man at `/__this/sites.json` (same-origin). A new route added to d-man's `routes.toml` shows up in the picker on every site with no rebuild. Fuzzy-matches by name; arrow keys / Ctrl+N / Ctrl+P move the selection; Enter jumps to the site; Esc closes.
+The site list comes from d-man at `/__this/sites.json` on the page's own host. When that request fails or returns no sites, the picker asks `http://present.this/__this/sites.json` instead, a cross-origin request that d-man allows. This covers a page opened on `localhost:<port>`. A new route added to d-man's `routes.toml` shows up in the picker on every site with no rebuild. Fuzzy-matches by name; arrow keys / Ctrl+N / Ctrl+P move the selection; Enter jumps to the site; Esc closes.
 
 Open programmatically:
 
@@ -723,6 +723,7 @@ old name for pages a shared instance never rerenders.
 | `webkit-size` | integer 12–24 |
 | `webkit-fixation` | `true` \| `false` |
 | `webkit-audio`, or the key a shell names in `data-audio-key` on `<html>` | `on` \| `off` (per view; absent = `data-audio-default`, `on` unless `off`) |
+| `webkit-ra-speed` | `0.75` \| `1` \| `1.25` \| `1.5` \| `2`, the read-aloud playback speed; absent = the `speed` attribute on `<wk-read-aloud>`, else `1` |
 
 **Settings that follow the reader between `.this` hosts.** localStorage is per origin, so on its own a theme picked on one `.this` host never reaches the next. On a hostname ending in `.this`, `webkit.js` also syncs the first six keys above (not `webkit-audio`, not `webkit-ra-speed`) with one document d-man serves on every host at `/__this/settings.json`, same-origin. The wire keys are the localStorage keys and every value is a string.
 

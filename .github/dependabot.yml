@@ -1,0 +1,55 @@
+# Weekly version updates, one grouped pull request per ecosystem. Dependabot
+# waits 3 days by default before it proposes a new release, so a bad one can be
+# pulled first. No cooldown key is set on purpose: the default is the wait we
+# want. Security updates, a repository setting, skip the schedule, the wait and
+# these groups: they open when an advisory hits a dependency listed here.
+version: 2
+updates:
+  # "fix" makes release-please cut a patch release, so new dependencies ship.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00" # UTC
+    groups:
+      go-modules:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    assignees: [mad01]
+    commit-message:
+      prefix: fix
+      include: scope
+
+  # esbuild and prismjs decide what lands in dist/, so a bump can change it. CI
+  # then fails until make build runs on the branch and dist/ is committed.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00" # UTC
+    groups:
+      webkit-npm:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    assignees: [mad01]
+    commit-message:
+      prefix: fix
+      include: scope
+
+  # "/" covers .github/workflows. "ci" cuts no release.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00" # UTC
+    groups:
+      github-actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    assignees: [mad01]
+    commit-message:
+      prefix: ci
+      include: scope
