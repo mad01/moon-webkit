@@ -17,4 +17,5 @@ moon-webkit is one Go module, `github.com/mad01/moon-webkit`, under the MIT lice
 - [Architecture](https://raw.githubusercontent.com/mad01/moon-webkit/main/architecture.md): the build, the data flow and the interfaces consumers rely on
 - [Working on it](https://raw.githubusercontent.com/mad01/moon-webkit/main/docs/working-on-it.md): the dev loop, the tests and the steps for a new component
 - [Releasing](https://raw.githubusercontent.com/mad01/moon-webkit/main/docs/releasing.md): how a version is cut and how to check one
+- [Changelog](https://raw.githubusercontent.com/mad01/moon-webkit/main/CHANGELOG.md): what changed in each release
 - [Agent instructions](https://raw.githubusercontent.com/mad01/moon-webkit/main/CLAUDE.md): the rules and gotchas for a coding agent that changes this repo
