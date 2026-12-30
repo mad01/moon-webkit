@@ -1,0 +1,70 @@
+name: release
+
+# This is a library, so a release has no binary to build, sign or upload.
+on:
+  push:
+    branches:
+      - main
+
+# Two merges to main racing release-please can double-process the release PR.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Read-only by default; the release-please job widens it.
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    # The App secrets live in the release environment, which runs from main
+    # only, so a workflow on another branch cannot read the key.
+    environment: release
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      prs_created: ${{ steps.release.outputs.prs_created }}
+      prs: ${{ steps.release.outputs.prs }}
+    steps:
+      # A GitHub App token, not GITHUB_TOKEN: its PRs trigger ci.yml, and no
+      # repo-wide Actions toggle is needed to let the workflow open PRs.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        id: release
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+  # Turns on auto-merge for the release PR this run opened or updated, so it
+  # lands once its required checks pass. The App token makes that merge a
+  # push this workflow sees, which cuts the tag. The tag is the whole release:
+  # Go fetches the module, dist/ included, straight from it.
+  release-pr-automerge:
+    name: release PR auto-merge
+    needs: release-please
+    if: needs.release-please.outputs.prs_created == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Turn on auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PRS: ${{ needs.release-please.outputs.prs }}
+        run: |
+          for pr in $(jq -r '.[].number' <<<"$PRS"); do
+            gh pr merge "$pr" --auto --squash --repo "$GITHUB_REPOSITORY"
+          done

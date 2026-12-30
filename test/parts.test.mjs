@@ -1,5 +1,6 @@
 // Pure-function unit tests for read-aloud's part planning. Run via `node --test`.
-// These mirror services/speak/internal/chunk's tests: the browser player and
+// These mirror the tests of services/speak/internal/chunk in
+// github.com/mad01/thismoon: the browser player and
 // the Go side must cut parts the same way.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

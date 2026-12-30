@@ -53,8 +53,8 @@ export function segmentSentences(text: string, base = 0): Sentence[] {
 }
 
 // ── Parts: sentences grouped into one speech request each ──
-// Mirrors services/speak/internal/chunk (Ramp, Live, Group, Join); change
-// both together. A remote model answers slowly and whole-clip-at-once, so
+// Mirrors services/speak/internal/chunk in github.com/mad01/thismoon (Ramp,
+// Live, Group, Join); a change here needs the matching change there. A remote model answers slowly and whole-clip-at-once, so
 // live playback sends one sentence first (the first sound comes after one
 // short request) and then parts that grow while earlier ones play.
 

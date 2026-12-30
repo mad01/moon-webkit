@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/webkit"
+	"github.com/mad01/moon-webkit"
 )
 
 // defaultLight and defaultDark are the literal values the hand-written

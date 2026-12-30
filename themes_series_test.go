@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/mad01/thismoon/webkit"
+	"github.com/mad01/moon-webkit"
 )
 
 // minSeriesDistance is the CIEDE2000 colour difference series-1 and series-2

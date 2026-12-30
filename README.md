@@ -1,16 +1,39 @@
-# webkit
+# moon-webkit
 
-Shared web-component UI kit for the mad01 local tools (`present`, `csl`,
-`deps`, `events`, `moondb`, `speak`, `status`): one palette, one header, one full component library. Author once,
-embed everywhere — so the tools look and behave the same.
+A shared web UI kit for small Go web tools: one palette, one header and one
+library of `wk-` web components. It is a Go package named `webkit` with the
+built CSS and JavaScript inside, so a tool imports it, mounts one route and
+needs no node toolchain.
+
+The [thismoon](https://github.com/mad01/thismoon) services (`present`, `deps`,
+`events`, `flows`, `moondb`, `speak`, `status`) and
+[csl](https://github.com/mad01/code-search-local) are built with it, which is
+why they look and behave the same.
+
+## Install
+
+```bash
+go get github.com/mad01/moon-webkit
+```
+
+The import path ends in `moon-webkit` and the package name is `webkit`:
+
+```go
+import "github.com/mad01/moon-webkit"
+
+webkit.Mount(mux) // serves the kit at "GET /webkit/"
+```
+
+[Consume it (Go)](#consume-it-go) has the head snippet and the markup.
+There is no binary: `make install` only says so.
 
 ## What it ships
 
-- **`dist/webkit.css`** — the palette (eight theme families, each light and
+- **`dist/webkit.css`**: the palette (eight theme families, each light and
   dark, generated from `src/themes/*.json`), sticky header chrome, layout
   container (`.wrap`, `max-width: var(--page-width, 1080px)`), and all component
   styles.
-- **`dist/webkit.js`** — registers `<wk-header>` as a custom element; wires
+- **`dist/webkit.js`**: registers `<wk-header>` as a custom element; wires
   controls and persists state in `localStorage`; exports the theme API
   (`themeState`, `setThemeMode`, `setPalette`, `resetTheme`), `Webkit.bootSnippet`
   (FOUC (Flash of Unstyled Content) guard), the render helpers (`el`, `poll`,
@@ -18,10 +41,11 @@ embed everywhere — so the tools look and behave the same.
   `formatDate`, `formatClock`, `dayName`), the URL state helper
   (`urlState`) and a thin `Webkit.init(config)` shim for backward
   compatibility.
-- **`dist/themes.json`, `dist/themes.html`, `dist/themes.js`** — the resolved
+- **`dist/themes.json`, `dist/themes.html`, `dist/themes.js`**: the resolved
   theme collection and the picker page served at `GET /webkit/themes`.
+- **`dist/boot.js`**: the FOUC guard as a script of its own.
 
-Both are compiled from `src/` (TypeScript + CSS) and **committed** so Go
+All of it is compiled from `src/` (TypeScript + CSS) and **committed** so Go
 consumers can `go:embed` them without a node toolchain.
 
 ## Components
@@ -55,8 +79,8 @@ See [`COMPONENTS.md`](COMPONENTS.md) for the full design spec. Summary:
 | `<wk-form>`, `<wk-form-row>`, `<wk-form-hint>` | CSS-only | Form layout, typically inside a modal |
 | `<wk-toast-host>`, `<wk-toast variant="ok\|warn\|err">` | CSS-only | Fixed bottom-right toast stack |
 
-All components use **light DOM** only (no Shadow DOM) — CSS vars and fixation
-text-walk work normally.
+All components use **light DOM** only (no Shadow DOM), so CSS vars and the
+fixation text-walk work normally.
 
 ## Tokens
 
@@ -117,7 +141,7 @@ Details: [docs/components.md](docs/components.md#url-state).
 ## Consume it (Go)
 
 ```go
-import "github.com/mad01/thismoon/webkit"
+import "github.com/mad01/moon-webkit" // package webkit
 
 webkit.Mount(mux) // serves /webkit/webkit.css + .js + boot.js at "GET /webkit/"
 ```
@@ -128,7 +152,7 @@ webkit.Mount(mux) // serves /webkit/webkit.css + .js + boot.js at "GET /webkit/"
 
 Load the FOUC guard and assets in `<head>`. The guard sets `data-theme` and
 font size before paint so persisted dark/large preferences don't flash. It is
-served as a standalone classic script at `/webkit/boot.js` — inject the tag
+served as a standalone classic script at `/webkit/boot.js`. Inject the tag
 with `webkit.BootScript()` (it must come before any paint and before webkit.js):
 
 ```html
@@ -162,17 +186,17 @@ snippet is also available at runtime as `Webkit.bootSnippet`; all three
 ```
 
 `webkit.js` injects the full control bar (font · fixation · size ± · reload ·
-theme) automatically — do not add those manually.
+theme) automatically. Do not add those by hand.
 
 ### Version check + cache busting
 
 `GET /webkit/version` → JSON metadata for the embedded assets:
 
 ```json
-{"module":"github.com/mad01/thismoon/webkit","version":"3f8a1c0e9b2d4a76"}
+{"module":"github.com/mad01/moon-webkit","version":"3f8a1c0e9b2d4a76"}
 ```
 
-The version is a short SHA-256 over the embedded `dist/` bytes — it changes
+The version is a short SHA-256 over the embedded `dist/` bytes. It changes
 whenever the assets change. It's also the asset `ETag`, so browsers
 (`Cache-Control: no-cache`) revalidate and pick up new bytes immediately instead
 of holding a stale bundle. `/webkit/version` is served `no-store`. `webkit.js`
@@ -180,21 +204,23 @@ polls it every ~5s and reloads the page once the hash changes, so open pages
 catch a redeploy on their own.
 
 To stop browsers heuristically caching your own HTML documents, call
-`webkit.NoCacheHTML(w)` before writing them — it sets `Cache-Control: no-cache`
+`webkit.NoCacheHTML(w)` before writing them. It sets `Cache-Control: no-cache`,
 so a webkit bump shows up on the next navigation.
 
-### Service version
+### Which version a consumer has
 
-Each consumer reports its own build at `GET /version`. webkit is an in-module
-package: a binary always embeds the webkit committed alongside it, so there is
-no separate webkit pin to report. Use the `/webkit/version` asset hash (above)
-when checking whether a running tool serves the expected assets.
+A consumer pins this module in its own `go.mod`, like any other dependency.
+`go version -m <binary>` prints the version a built binary carries. The asset
+hash from `/webkit/version` (above) says which assets a running tool serves.
 
-### Shipping to consumers
+### Update a consumer
 
-There is no bump step: consumers are packages of the same module and compile
-against the committed webkit source. Rebuild and reinstall the consumer binary
-and the new assets ship with it.
+```bash
+go get github.com/mad01/moon-webkit@latest
+go mod tidy
+```
+
+Rebuild and reinstall the consumer. The new assets are inside its binary.
 
 ## Themes
 
@@ -222,9 +248,10 @@ with the default family:
 | `webkit-size` | font size (12–24 px) |
 | `webkit-fixation` | fixation reading on/off |
 | `webkit-audio` | read-aloud controls shown or hidden; a shell may name a per-view key on `<html>` (`data-audio-key`) with its own default (`data-audio-default`) |
+| `webkit-ra-speed` | read-aloud playback speed, 0.75 to 2; absent = the `speed` attribute on `<wk-read-aloud>`, else 1 |
 
 Theme changes dispatch `new CustomEvent('wk-themechange', {detail:{theme, palette, mode}})`
-on `document` — listen there to recolor graphs or other dynamic visuals. The
+on `document`. Listen there to recolor graphs or other dynamic visuals. The
 event also fires when another tab of the same origin changes the theme and
 when the system appearance flips in system mode.
 
@@ -237,9 +264,10 @@ directly (no server needed) or serve it locally.
 
 ```bash
 make build        # sandboxed build: npm ci + npm run build in an Apple-container VM
-make build-local  # fallback: build on the host
-npm test          # node --test (pure-function unit tests in test/)
-go test ./...     # asserts Handler() serves embedded assets; checks wk-header and wk-card presence
+make build-local  # fallback: build on the host (needs `npm ci` there first)
+make test         # sandboxed node tests and the dist/ check, then go test ./...
+make test-local   # fallback: every test on the host
+make lint         # golangci-lint run ./...
 ```
 
 `make build` is the default path: npm install-time code (postinstall scripts
@@ -247,24 +275,23 @@ and the dependency tree) runs inside a throwaway Linux VM (Apple `container`),
 not on your machine. Only the `dist/` artifacts come out, and
 the output is byte-identical to a host build. One-time setup: install
 [apple/container](https://github.com/apple/container/releases) and run
-`container system start`. The general containerized-build guide is
-[docs/CONTAINER-BUILDS.md](../docs/CONTAINER-BUILDS.md); this package is its
-reference implementation.
+`container system start`. thismoon has a general guide to this pattern,
+[`docs/CONTAINER-BUILDS.md`](https://github.com/mad01/thismoon/blob/main/docs/CONTAINER-BUILDS.md).
 
-Edit `src/webkit.ts` and `src/webkit.css`, rebuild, review `git diff dist/`,
-**commit `dist/`** (it's intentionally tracked). Consumers pick the change up
-at their next build.
-
-### Adding a component
-
-1. Add CSS rules in `src/webkit.css` (tag + attribute selectors; CSS-first).
-2. Register the element as a no-op in `src/webkit.ts` (one class per tag — no
-   shared superclass, to keep each element independently tree-shakeable).
-3. Add an example to `examples/gallery.html`.
-4. Document it in `COMPONENTS.md`.
-5. Add an assertion in `embed_test.go` that the token appears in `webkit.css`.
+Edit the sources under `src/`, rebuild, review `git diff dist/`, and
+**commit `dist/`**. CI fails when it differs from a fresh build.
+[`docs/working-on-it.md`](docs/working-on-it.md) has the full loop and the
+steps for a new component.
 
 ## Docs
 
-- [`docs/components.md`](docs/components.md) — full component reference: every `<wk-*>` element with props, variants, events, and markup examples. Read this before adding or restyling a component.
-- [`docs/working-on-it.md`](docs/working-on-it.md) — build pipeline, dev loop, adding a new component step-by-step, the `go:embed` contract, and the ship-to-all-consumers flow.
+- [`docs/components.md`](docs/components.md): every `<wk-*>` element with props, variants, events and markup examples. Read this before adding or restyling a component.
+- [`COMPONENTS.md`](COMPONENTS.md): the design spec, with the reasons behind the components.
+- [`docs/working-on-it.md`](docs/working-on-it.md): the build, the dev loop, adding a component and the `go:embed` contract.
+- [`architecture.md`](architecture.md) and [`why.md`](why.md): how it fits together, and why it exists.
+- [`docs/releasing.md`](docs/releasing.md): how a version is cut.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). Each theme file under `src/themes/` names the
+source and the license of its palette.

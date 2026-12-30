@@ -30,8 +30,8 @@ test('parse: a param named like an Object member is a plain key', () => {
 
 test('serialize: leaves out empty values, joins lists, writes true as 1', () => {
   assert.equal(serialize({ q: '', repo: [], eco: null, cwd: undefined, topics: false }), '');
-  assert.equal(serialize({ repo: ['thismoon', 'dotfiles'], eco: ['go'], q: 'x y' }),
-    'repo=thismoon%2Cdotfiles&eco=go&q=x+y'); // what deps wrote
+  assert.equal(serialize({ repo: ['thismoon', 'belt'], eco: ['go'], q: 'x y' }),
+    'repo=thismoon%2Cbelt&eco=go&q=x+y'); // what deps wrote
   assert.equal(serialize({ topics: true, depth: 2 }), 'topics=1&depth=2');
   assert.equal(serialize({ limit: NaN, n: Infinity, zero: 0 }), 'zero=0');
   assert.equal(serialize({ list: ['', 'a', ''] }), 'list=a');

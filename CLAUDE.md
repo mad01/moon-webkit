@@ -1,10 +1,16 @@
-# webkit, shared web-component UI kit
+# moon-webkit, shared web-component UI kit
 
-Private Go module + TS package that supplies the **shared theme/header/controls
-and content components** for the mad01 local web tools (`present`, `csl`,
-`deps`, `events`, `moondb`, `speak`, `status`). Single source of truth for how
-they look. Authored in TypeScript/CSS, compiled to committed `dist/`, embedded
-in consumers via `go:embed` and served at `GET /webkit/`.
+Public Go module `github.com/mad01/moon-webkit` + TypeScript sources that supply
+the **shared theme, header, controls and content components** for the mad01 local
+web tools: the thismoon services `present`, `deps`, `events`, `flows`, `moondb`,
+`speak` and `status`, and `csl` from code-search-local. Single source of truth
+for how they look. Authored in TypeScript/CSS, compiled to committed `dist/`,
+embedded in consumers via `go:embed` and served at `GET /webkit/`.
+
+The Go package is named `webkit` and sits at the repo root. The import path,
+`dist/` file names, the `/webkit/` mount path, the `Webkit` global and the `wk-`
+element names are an interface: consumers in other repos use all of them.
+Why it exists: `why.md`. Flow and interfaces: `architecture.md`.
 
 ## Layout
 
@@ -25,11 +31,16 @@ build.mjs            # tsc --noEmit (via npm) then esbuild -> dist/webkit.js (II
 dist/                # COMMITTED build artifacts (go:embed needs them; do not gitignore)
 embed.go             # //go:embed dist + Handler() http.Handler + FS() + the /webkit/themes route
 themes.go            # Themes(), Roles(), IsRole() parsed from the embedded themes.json
+*_test.go            # the served assets, the token values, the palette and its contrast
+test/                # node tests: pure functions; test/dom/ renders the elements in happy-dom
+examples/gallery.html # every component on one page, opened straight from disk
+Dockerfile.build     # the container build behind make build and make test
+docs/                # components.md (reference), working-on-it.md (dev loop), releasing.md
 ```
 
 ## Components
 
-### `<wk-header>` (JS custom element — the only interactive one)
+### `<wk-header>` (JS custom element, the topbar)
 Renders the topbar, sticky above 1024px. Key attributes: `brand`, `brand-href`, `back-label`,
 `back-href`, `title`, `controls` (CSV, default `cmdk,font,fixation,size,reload,theme,help`),
 `page-width` (default 1080), `skip-link` (`off` drops the skip link).
@@ -65,7 +76,7 @@ The same event fires when another tab of the origin changes the theme (the
 themes page beside a brief) and when the system appearance flips in system mode.
 
 ### Content components (CSS-only)
-All use light DOM only (no Shadow DOM) — styled by tag + attribute selectors in
+All use light DOM only (no Shadow DOM), styled by tag + attribute selectors in
 `webkit.css`. Two carry a little behaviour, each in its own class: `wk-title`
 sets `role="heading"` + `aria-level="1"` when it has no role and sits outside
 `wk-card`, `.wk-card` and `wk-panel`; `wk-badge variant="filter"` without its
@@ -315,7 +326,7 @@ Adding a family:
    and the family in `dist/themes.json`.
 3. Add the name to `wantFamilies` in `themes_test.go`.
 
-## FOUC guard — `/webkit/boot.js`
+## FOUC guard: `/webkit/boot.js`
 A blocking classic script that reads `localStorage` and sets `data-theme`,
 `data-palette`, and the root font size before first paint, so a persisted
 dark/large preference or a non-default family doesn't flash.
@@ -327,11 +338,11 @@ stylesheet and before `webkit.js`. Three ways to reference it, one source:
 - **At runtime in JS:** the same code is `Webkit.bootSnippet`.
 
 `build.mjs` writes `dist/boot.js` from `src/boot.snippet.js`, and both `BootScript()`
-and `Webkit.bootSnippet` resolve to that same string — they can't drift. Do not
+and `Webkit.bootSnippet` resolve to that same string, so they can't drift. Do not
 hand-paste the IIFE into a consumer; that was the old pattern and it drifted.
 
 ## Version check + cache busting
-`GET /webkit/version` → `{"module":"github.com/mad01/thismoon/webkit","version":"<hash>"}` —
+`GET /webkit/version` → `{"module":"github.com/mad01/moon-webkit","version":"<hash>"}`,
 served `no-store`. `<hash>` is a short SHA-256 over the embedded `dist/` bytes
 (computed at package init), which is also the asset `ETag`. It changes whenever
 the assets change, so `Cache-Control: no-cache` + content-hash ETag busts stale
@@ -341,8 +352,7 @@ CSS/JS. `webkit.js` polls `/webkit/version` every ~5s and reloads on change.
 ## Consumer `/version` contract
 Separate endpoint, separate meaning: don't confuse it with `/webkit/version`
 above. Each consumer's own HTTP service exposes `GET /version` → the four-key
-build metadata object from `github.com/mad01/thismoon/buildinfo`, served
-`no-store`:
+build metadata object of its `buildinfo` package, served `no-store`:
 
 ```json
 {
@@ -355,10 +365,10 @@ build metadata object from `github.com/mad01/thismoon/buildinfo`, served
 
 The `version` key stays the bare service git sha (status compares that key
 alone for binary drift); the other three describe the same build. Nothing
-webkit-related appears in it: webkit is an in-module package, so a binary
-always embeds the webkit committed alongside it and there is no module pin to
-report or compare. Asset drift is `GET /webkit/version`'s job, the
-embedded-asset hash, uniform across consumers built from the same commit.
+webkit-related appears in it. The webkit version is a pin in the consumer's
+`go.mod`, and `go version -m <binary>` prints it. Asset drift is
+`GET /webkit/version`'s job: the embedded-asset hash is the same across
+consumers that pin the same version.
 
 ## Build / test
 
@@ -369,7 +379,10 @@ make build        # SANDBOXED build (default): npm ci + npm run build inside a
 make build-local  # fallback: npm run build on the host (container runtime down)
 make test         # SANDBOXED: in the container VM, fail if the committed dist/ differs from a fresh build,
                   # then npm test + npm run test:dom against it; then go test on the host
-make test-local   # fallback: the same on the host (test:dom needs `npm ci` there first)
+make test-local   # fallback: the same tests on the host (test:dom needs `npm ci` there first)
+make lint         # golangci-lint run ./...
+make fmt          # gofumpt, goimports, golines
+make install      # prints that a library has nothing to install
 npm test          # node --test test/*.test.mjs; pure-function unit tests, no dependencies, safe on the host
 npm run test:dom  # node --test test/dom/*.test.mjs; the DOM tests (needs happy-dom from npm ci)
 go test ./...     # asserts Handler() serves /webkit/webkit.css + .js + the themes page; pins the default palette
@@ -386,7 +399,7 @@ relocated children and theme toggle, the theme API and `wk-themechange`,
 `wk-title`'s heading role, the filter `wk-badge` keys and their hand-back,
 `Webkit.urlState` against a real history, and Escape closing the ⌘K picker
 wherever focus sits. They read the committed
-`dist/webkit.js`, the file the services embed. `make test` builds the sources
+`dist/webkit.js`, the file the consumers embed. `make test` builds the sources
 in the VM and fails when the committed `dist/` differs from that build, so a
 source edit without `make build` fails there. It then runs the unit and DOM
 tests against the committed files. On the host, run `make build` before them.
@@ -406,19 +419,19 @@ screenshot and Go-test territory, not DOM-test territory.
 **Why the container build:** `npm ci` runs arbitrary install-time code
 (postinstall scripts and the dep tree itself: esbuild, tsc, prismjs +
 transitive). The VM keeps a poisoned npm package off the host; nothing
-host-side is mounted into the build, only `dist/webkit.js` + `dist/webkit.css`
-come out. Output is byte-identical to a host build (bundle output is
-platform-independent). Review `git diff dist/` before committing — the bundle
+host-side is mounted into the build, and only the six `dist/` files come out. Output is byte-identical to a host build (bundle output is
+platform-independent). Review `git diff dist/` before committing: the bundle
 rides into every consumer Go binary via `go:embed`. The general when-to guide
 and the extraction-pattern rules are in
-[docs/CONTAINER-BUILDS.md](../docs/CONTAINER-BUILDS.md); this package is its
-reference implementation.
+thismoon's
+[docs/CONTAINER-BUILDS.md](https://github.com/mad01/thismoon/blob/main/docs/CONTAINER-BUILDS.md).
 
 ### Adding a component
 
 1. Add CSS rules in `src/webkit.css` (tag + attribute selectors; CSS-first).
-2. Register the element as a no-op in `src/webkit.ts` — one fresh class per tag
-   (no shared superclass, so each element stays independently removable).
+2. Register the element as a no-op in `src/webkit.ts`: add its tag to
+   `NOOP_ELEMENTS`, which mints one fresh class per tag (no shared superclass,
+   so each element stays independently removable).
 3. Add an example to `examples/gallery.html`.
 4. Document it in `COMPONENTS.md` and `docs/components.md`.
 5. Add an assertion in `embed_test.go` that the token appears in `webkit.css`.
@@ -427,16 +440,22 @@ reference implementation.
 
 - **Commit `dist/`.** Always `make build` (sandboxed; `make build-local` as
   fallback) before committing source changes so `dist/` stays in sync with
-  `src/`, and review the `dist/` diff. CI's `webkit` job rebuilds on every
-  `webkit/**` change, fails the PR when `dist/` differs, then runs the unit and DOM tests.
-- **esbuild does not typecheck** — the build runs `tsc --noEmit` first. Keep TS strict.
-- **The `go` directive lives in the repo root `go.mod`.** webkit carries no
-  module files of its own; it compiles with whatever the repo pins.
-- **A webkit change reaches every in-repo consumer at its next build.** No
-  pins, no bump step: consumers compile against the committed webkit source,
-  and CI's fanout runs every component job when `webkit/**` changes. Verify a
-  running tool with `curl http://<tool>.this/webkit/version` — the asset hash
-  is identical across consumers built from the same commit.
+  `src/`, and review the `dist/` diff. CI's `web` job rebuilds on
+  every PR, fails when `dist/` differs, then runs the unit and DOM tests.
+- **esbuild does not typecheck.** The build runs `tsc --noEmit` first. Keep TS strict.
+- **The Go package imports the standard library only.** Consumers take it into
+  their own `go.mod`, so a dependency here becomes one of theirs. `go.sum`
+  does not exist while that holds.
+- **A change reaches a consumer when that consumer bumps its pin.** A merge
+  here ships nothing on its own: the release cuts `vX.Y.Z`, then each consumer
+  runs `go get github.com/mad01/moon-webkit@vX.Y.Z`, rebuilds and restarts.
+  Verify a running tool with `curl http://<tool>.this/webkit/version`.
+- **Consumers upgrade one at a time.** A renamed role, class, `dist/` file or
+  `Webkit` function breaks them at their next bump, so it is a breaking
+  change (`feat!:`) here.
+- **speak mirrors two pieces of code.** `src/sentences.ts` and `src/prepare.ts`
+  follow `services/speak/internal/chunk` and `services/speak/internal/web/docs.go`
+  in thismoon. A change to either needs the matching change there.
 - **State keys are global per origin** (`webkit-theme`, `webkit-palette-light`,
   `webkit-palette-dark`, `webkit-font`, `webkit-size`, `webkit-fixation`,
   `webkit-ra-speed`). They persist across a tool's own pages, and a theme
@@ -486,11 +505,18 @@ reference implementation.
   change the default on purpose or not at all.
 - **`data-extra` buttons are not wired by webkit.** The consuming app keeps its
   own click handler (e.g. present's `shareBtn`).
-- **Light DOM only.** No Shadow DOM — everything is styled by tag + attribute
+- **Light DOM only.** No Shadow DOM: everything is styled by tag + attribute
   selectors in `webkit.css`, so CSS vars and fixation text-walk work normally.
+
+## Decision records
+
+Consumers render client-side from JSON APIs, and this kit ships the shared
+primitives for that, not a rendering framework:
+[thismoon ADR-0005](https://github.com/mad01/thismoon/blob/main/docs/adr/0005-webkit-client-side-rendering.md).
+A record about this kit alone goes in `docs/adr/NNNN-slug.md` here.
 
 ## See also
 
-- Catalog entry: `service-info.yaml` (System `webkit`, Component `webkit-ui`).
-- Consumers live under `services/` as they migrate into this repo.
-- Full component spec: `COMPONENTS.md`.
+- Catalog entry: `service-info.yaml` (System `thismoon`, Component `webkit-ui`).
+- Full component spec: `COMPONENTS.md`; reference: `docs/components.md`.
+- Dev loop: `docs/working-on-it.md`. Releases: `docs/releasing.md`.

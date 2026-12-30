@@ -1,8 +1,9 @@
 // prepare.ts — pure helpers for <wk-read-aloud prepare> (no DOM), unit-testable
 // from node: the registration request and its answer, and what the page bar
 // and the section badges say about a document's audio.
-// Mirrors the JSON speak serve answers (services/speak/internal/web/docs.go:
-// DocStatus, SectionStatus, PartCounts); change both together.
+// Mirrors the JSON speak serve answers (services/speak/internal/web/docs.go in
+// github.com/mad01/thismoon: DocStatus, SectionStatus, PartCounts); a change
+// here needs the matching change there.
 
 /** A set of parts tallied by audio state, as speak counts them. */
 export interface PartCounts {

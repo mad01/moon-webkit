@@ -1,4 +1,15 @@
 /node_modules/
-# dist/ is intentionally committed — go:embed needs it at build time.
+
+# dist/ is committed on purpose: go:embed needs it at build time.
+
+# Staging folders of the container build (see Makefile).
 .build-out/
 .test-out/
+
+# editor / OS noise
+.DS_Store
+*.swp
+
+# local env
+.envrc
+.env

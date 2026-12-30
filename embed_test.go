@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/webkit"
+	"github.com/mad01/moon-webkit"
 )
 
 // serve runs a request through the mounted handler the way consumers mount it:
@@ -292,8 +292,8 @@ func TestHandlerServesVersion(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("body is not valid JSON: %v (body=%q)", err, rec.Body.String())
 	}
-	if got["module"] != "github.com/mad01/thismoon/webkit" {
-		t.Errorf("module = %q, want %q", got["module"], "github.com/mad01/thismoon/webkit")
+	if got["module"] != "github.com/mad01/moon-webkit" {
+		t.Errorf("module = %q, want %q", got["module"], "github.com/mad01/moon-webkit")
 	}
 	// The version is a content hash over the embedded dist/ bytes; assert it
 	// is present and non-empty rather than pinning a specific digest.
