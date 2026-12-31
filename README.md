@@ -1,5 +1,7 @@
 # moon-webkit
 
+![moon-webkit: a shared web UI kit for small Go web tools. A pixel art spider sits on its web at night, with parts of a page caught in it.](docs/banner.png)
+
 A shared web UI kit for small Go web tools: one palette, one header and one
 library of `wk-` web components. It is a Go package named `webkit` with the
 built CSS and JavaScript inside, so a tool imports it, mounts one route and
