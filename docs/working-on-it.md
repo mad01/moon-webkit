@@ -6,7 +6,7 @@ consumers.
 ## Prerequisites
 
 - [apple/container](https://github.com/apple/container/releases): the default build and tests run inside a throwaway Linux VM. Run `container system start` once before `make build`.
-- Node.js 26, the version CI uses, for `make build-local`, `npm test` and `make check`.
+- Node.js 26, the version CI uses, for `make build-local`, `npm test` and `make typecheck`.
 - Go, at the version in `go.mod`, for `go test ./...`.
 
 ## Build
@@ -34,8 +34,9 @@ make test-local   # the same tests on the host, without the dist/ comparison
 npm test          # node --test: the pure functions, no dependencies needed
 npm run test:dom  # the elements rendered in happy-dom; needs `npm ci`
 go test ./...     # the served assets, the token values, the palette and its contrast
-make check        # tsc --noEmit typecheck only (host, no build); needs `npm ci`
+make typecheck    # tsc --noEmit typecheck only (host, no build); needs `npm ci`
 make lint         # golangci-lint run ./...
+make check        # the gate: make test, then make lint
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every pull request.

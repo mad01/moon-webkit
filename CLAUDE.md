@@ -373,6 +373,7 @@ consumers that pin the same version.
 ## Build / test
 
 ```bash
+make check        # the gate: make test, then make lint
 make build        # SANDBOXED build (default): npm ci + npm run build inside a
                   # throwaway Apple-container VM; artifacts extracted via the
                   # BuildKit local exporter. Needs `container system start`.
@@ -381,12 +382,18 @@ make test         # SANDBOXED: in the container VM, fail if the committed dist/ 
                   # then npm test + npm run test:dom against it; then go test on the host
 make test-local   # fallback: the same tests on the host (test:dom needs `npm ci` there first)
 make lint         # golangci-lint run ./...
+make typecheck    # tsc --noEmit on the host, no build (needs `npm ci` there first)
 make fmt          # gofumpt, goimports, golines
 make install      # prints that a library has nothing to install
 npm test          # node --test test/*.test.mjs; pure-function unit tests, no dependencies, safe on the host
 npm run test:dom  # node --test test/dom/*.test.mjs; the DOM tests (needs happy-dom from npm ci)
 go test ./...     # asserts Handler() serves /webkit/webkit.css + .js + the themes page; pins the default palette
 ```
+
+A change is done when `make check` passes after the last edit. Report its
+last lines and its exit code. The gate has no build step: after a source
+edit, run `make build` first and commit `dist/`, or `make test` fails on the
+stale `dist/`.
 
 ### DOM tests
 

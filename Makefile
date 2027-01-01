@@ -1,4 +1,4 @@
-.PHONY: build build-local install check test test-local lint fmt
+.PHONY: build build-local install typecheck test test-local lint fmt check
 
 # Apple container's local exporter writes to <dest>/<platform>/ (e.g.
 # linux_arm64) — export to a staging dir, then copy only the build artifacts
@@ -22,7 +22,7 @@ build-local: ## fallback: build on host (only if the container runtime is unavai
 install: ## nothing to install: consumers import the Go package
 	@echo "moon-webkit is a library, nothing to install: go get github.com/mad01/moon-webkit"
 
-check: ## typecheck only (host)
+typecheck: ## typecheck only (host)
 	npm run check
 
 test: ## in a throwaway Apple-container VM: committed dist/ must match a fresh build, then node tests (unit + DOM) on it; then go embed tests (host)
@@ -44,3 +44,8 @@ fmt: ## format Go (gofumpt + goimports + golines)
 
 lint: ## golangci-lint over the Go package
 	golangci-lint run ./...
+
+# The gate: a change is done when this passes after the last edit. It has no
+# build step: make build rewrites dist/, and make test already builds in the
+# VM, typechecks there and fails when the committed dist/ is stale.
+check: test lint ## the gate: test and lint
