@@ -373,7 +373,7 @@ consumers that pin the same version.
 ## Build / test
 
 ```bash
-make check        # the gate: make test, then make lint
+make check        # the gate: make test, make lint, make llms
 make build        # SANDBOXED build (default): npm ci + npm run build inside a
                   # throwaway Apple-container VM; artifacts extracted via the
                   # BuildKit local exporter. Needs `container system start`.
@@ -382,6 +382,7 @@ make test         # SANDBOXED: in the container VM, fail if the committed dist/ 
                   # then npm test + npm run test:dom against it; then go test on the host
 make test-local   # fallback: the same tests on the host (test:dom needs `npm ci` there first)
 make lint         # golangci-lint run ./...
+make llms         # check the links in llms.txt
 make typecheck    # tsc --noEmit on the host, no build (needs `npm ci` there first)
 make fmt          # gofumpt, goimports, golines
 make install      # prints that a library has nothing to install
@@ -394,13 +395,13 @@ A change is done when `make check` passes after the last edit. Report its
 last lines and its exit code. The gate has no build step: after a source
 edit, run `make build` first, or `make test` fails on the stale `dist/`.
 
-Two things the gate does not prove, and CI does:
+`make llms` fails on a link in `llms.txt` to a missing file, and when
+`README.md` or `docs/components.md` has no line in `llms.txt`.
 
-- **`dist/` is committed.** The gate reads `dist/` from the working tree, and
-  CI builds from the committed files. The gate's last line says when `dist/`
-  has uncommitted changes. Commit them with the sources.
-- **The links in `llms.txt`.** CI fails on a link to a missing file, and when
-  `README.md` or `docs/components.md` has no line in `llms.txt`.
+One thing the gate does not prove, and CI does: that `dist/` is committed. The
+gate reads `dist/` from the working tree, and CI builds from the committed
+files. The gate's last line says when `dist/` has uncommitted changes. Commit
+them with the sources.
 
 ### DOM tests
 

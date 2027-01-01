@@ -1,4 +1,4 @@
-.PHONY: build build-local install typecheck test test-local lint fmt dist-note check
+.PHONY: build build-local install typecheck test test-local lint fmt llms dist-note check
 
 # Apple container's local exporter writes to <dest>/<platform>/ (e.g.
 # linux_arm64) — export to a staging dir, then copy only the build artifacts
@@ -45,6 +45,9 @@ fmt: ## format Go (gofumpt + goimports + golines)
 lint: ## golangci-lint over the Go package
 	golangci-lint run ./...
 
+llms: ## llms.txt links resolve and cover README.md and docs/components.md
+	@./.github/scripts/llms-check.sh
+
 # make test compares the sources with the dist/ in the working tree, and CI
 # with the committed one. So a rebuilt dist/ that is not committed passes here
 # and fails there. This says so, as the gate's last line. It never fails.
@@ -55,4 +58,4 @@ dist-note: ## say when dist/ has uncommitted changes
 # The gate: a change is done when this passes after the last edit. It has no
 # build step: make build rewrites dist/, and make test already builds in the
 # VM, typechecks there and fails when the committed dist/ is stale.
-check: test lint dist-note ## the gate: test and lint
+check: test lint llms dist-note ## the gate: test, lint and llms
