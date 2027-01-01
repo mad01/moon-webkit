@@ -265,6 +265,7 @@ directly (no server needed) or serve it locally.
 ## Develop
 
 ```bash
+make check        # the gate before a change is done: make test, then make lint
 make build        # sandboxed build: npm ci + npm run build in an Apple-container VM
 make build-local  # fallback: build on the host (needs `npm ci` there first)
 make test         # sandboxed node tests and the dist/ check, then go test ./...

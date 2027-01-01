@@ -392,8 +392,15 @@ go test ./...     # asserts Handler() serves /webkit/webkit.css + .js + the them
 
 A change is done when `make check` passes after the last edit. Report its
 last lines and its exit code. The gate has no build step: after a source
-edit, run `make build` first and commit `dist/`, or `make test` fails on the
-stale `dist/`.
+edit, run `make build` first, or `make test` fails on the stale `dist/`.
+
+Two things the gate does not prove, and CI does:
+
+- **`dist/` is committed.** The gate reads `dist/` from the working tree, and
+  CI builds from the committed files. The gate's last line says when `dist/`
+  has uncommitted changes. Commit them with the sources.
+- **The links in `llms.txt`.** CI fails on a link to a missing file, and when
+  `README.md` or `docs/components.md` has no line in `llms.txt`.
 
 ### DOM tests
 

@@ -39,7 +39,7 @@ make lint         # golangci-lint run ./...
 make check        # the gate: make test, then make lint
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every pull request.
+CI (`.github/workflows/ci.yml`) runs the same checks on every pull request. It also checks two things `make check` does not: that the committed `dist/` matches the sources (`make check` reads `dist/` from the working tree, and says in its last line when it has uncommitted changes), and that the links in `llms.txt` resolve.
 
 ## Dev loop
 
