@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/mad01/moon-webkit/compare/v0.1.0...v0.1.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump ws from 8.23.0 to 8.23.4 ([#9](https://github.com/mad01/moon-webkit/issues/9)) ([e992ae8](https://github.com/mad01/moon-webkit/commit/e992ae83a16f980e26625dc1fd21b48cd2e58dfb))
+
 ## 0.1.0 (2026-12-30)
 
 
