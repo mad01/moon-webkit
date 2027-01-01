@@ -265,12 +265,13 @@ directly (no server needed) or serve it locally.
 ## Develop
 
 ```bash
-make check        # the gate before a change is done: make test, then make lint
+make check        # the gate before a change is done: make test, make lint, make llms
 make build        # sandboxed build: npm ci + npm run build in an Apple-container VM
 make build-local  # fallback: build on the host (needs `npm ci` there first)
 make test         # sandboxed node tests and the dist/ check, then go test ./...
 make test-local   # fallback: every test on the host
 make lint         # golangci-lint run ./...
+make llms         # check the links in llms.txt
 ```
 
 `make build` is the default path: npm install-time code (postinstall scripts

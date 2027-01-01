@@ -36,10 +36,11 @@ npm run test:dom  # the elements rendered in happy-dom; needs `npm ci`
 go test ./...     # the served assets, the token values, the palette and its contrast
 make typecheck    # tsc --noEmit typecheck only (host, no build); needs `npm ci`
 make lint         # golangci-lint run ./...
-make check        # the gate: make test, then make lint
+make llms         # check the links in llms.txt
+make check        # the gate: make test, make lint, make llms
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every pull request. It also checks two things `make check` does not: that the committed `dist/` matches the sources (`make check` reads `dist/` from the working tree, and says in its last line when it has uncommitted changes), and that the links in `llms.txt` resolve.
+CI (`.github/workflows/ci.yml`) runs the same checks on every pull request. It also checks one thing `make check` does not: that the committed `dist/` matches the sources (`make check` reads `dist/` from the working tree, and says in its last line when it has uncommitted changes).
 
 ## Dev loop
 
